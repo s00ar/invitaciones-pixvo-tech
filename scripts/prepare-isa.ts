@@ -108,6 +108,30 @@ if (process.env.ISA_OWNER_EMAIL) {
       await addAudio(process.env.ISA_SAVE_AUDIO_FILE, "saveAudioId");
     if (changed) await saveDraft(user, id, updated, current.revision);
   }
+  if (process.env.ISA_MIRROR_VIDEO_FILE || process.env.ISA_CLUB_VIDEO_FILE) {
+    const current = await getInvitation(user, id);
+    const updated = current.draft_json;
+    const hero = updated.blocks.find((b) => b.type === "hero");
+    if (!hero) throw new Error("Falta bloque de portada");
+    let changed = false;
+    for (const [filePath, field] of [
+      [process.env.ISA_MIRROR_VIDEO_FILE, "videoId"],
+      [process.env.ISA_CLUB_VIDEO_FILE, "saveVideoId"],
+    ] as const) {
+      if (!filePath || hero.props[field]) continue;
+      if (path.extname(filePath).toLowerCase() !== ".mp4")
+        throw new Error("Usá los bucles MP4 preparados para Isa");
+      const media = await upload(
+        user,
+        id,
+        new File([await readFile(filePath)], `isa-${field}.mp4`, { type: "video/mp4" }),
+        true,
+      );
+      hero.props[field] = media.id;
+      changed = true;
+    }
+    if (changed) await saveDraft(user, id, updated, current.revision);
+  }
   console.log(
     "Borrador de Isa preparado con fotos privadas. No publicado ni cobrado.",
   );

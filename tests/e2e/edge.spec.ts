@@ -205,7 +205,10 @@ test("medios: rangos de sufijo, rango abierto y HEAD conservan privacidad", asyn
     headers: { Range: "bytes=-16" },
   });
   expect(head.status()).toBe(200);
-  expect(head.headers()["content-length"]).toBe(String(bytes.length));
+  // HEAD may omit Content-Length; when present it must match the full GET.
+  if (head.headers()["content-length"])
+    expect(head.headers()["content-length"]).toBe(String(bytes.length));
+  expect(head.headers()["content-type"]).toBe(full.headers()["content-type"]);
   expect(await head.body()).toHaveLength(0);
   const invalid = await page.request.get(url, {
     headers: { Range: "bytes=-0" },

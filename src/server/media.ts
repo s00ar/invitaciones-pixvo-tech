@@ -232,7 +232,9 @@ export async function duplicate(user: User, eventId: string) {
     if (doc.theme[k]) doc.theme[k] = map[doc.theme[k]!];
   for (const b of doc.blocks) {
     if (b.props.audioId) b.props.audioId = map[b.props.audioId];
-      if (b.props.saveAudioId) b.props.saveAudioId = map[b.props.saveAudioId];
+    if (b.props.saveAudioId) b.props.saveAudioId = map[b.props.saveAudioId];
+    if (b.props.videoId) b.props.videoId = map[b.props.videoId];
+    if (b.props.saveVideoId) b.props.saveVideoId = map[b.props.saveVideoId];
     if (b.props.photos)
       b.props.photos = b.props.photos.map((p) => ({
         ...p,

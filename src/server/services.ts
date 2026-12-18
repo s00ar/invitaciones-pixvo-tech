@@ -174,7 +174,7 @@ export async function assertMedia(
       doc.blocks.some((b) => b.props.photos?.some((p) => p.mediaId === mid));
     if (
       (image && !m.mime.startsWith("image/")) ||
-      (doc.theme.videoId === mid && !m.mime.startsWith("video/")) ||
+      ((doc.theme.videoId === mid || doc.blocks.some((b) => b.props.videoId === mid || b.props.saveVideoId === mid)) && !m.mime.startsWith("video/")) ||
       (doc.blocks.some((b) => b.props.audioId === mid || b.props.saveAudioId === mid) &&
         !m.mime.startsWith("audio/"))
     )

@@ -1,6 +1,6 @@
 import type { BlockType, InvitationDocument } from "./document";
 const allowed: Record<BlockType, string[]> = {
-  hero: ["eyebrow"],
+  hero: ["eyebrow", "videoId", "saveVideoId"],
   countdown: [],
   venues: ["title", "items"],
   message: ["title", "text"],

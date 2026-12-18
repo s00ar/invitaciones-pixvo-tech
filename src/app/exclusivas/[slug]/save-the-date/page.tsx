@@ -21,16 +21,16 @@ export default async function Page({
   });
   const audio = d.blocks.find((b) => b.type === "music" && b.enabled)?.props
     .saveAudioId;
+  const hero = d.blocks.find((b) => b.type === "hero" && b.enabled)?.props;
+  const mediaUrl = (id?: string) => id ? `/api/media/${id}?slug=${encodeURIComponent(slug)}` : undefined;
   return (
     <IsaInvitation
       document={d}
       slug={slug}
       saveDate
-      audioUrl={
-        audio
-          ? `/api/media/${audio}?slug=${encodeURIComponent(slug)}`
-          : undefined
-      }
+      audioUrl={mediaUrl(audio)}
+      mirrorVideoUrl={mediaUrl(hero?.videoId)}
+      clubVideoUrl={mediaUrl(hero?.saveVideoId)}
     />
   );
 }

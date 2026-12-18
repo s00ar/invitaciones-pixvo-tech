@@ -13,6 +13,8 @@ type Props = {
   localPhotos?: boolean;
   saveDate?: boolean;
   audioUrl?: string;
+  mirrorVideoUrl?: string;
+  clubVideoUrl?: string;
 };
 const labels = ["DÍAS", "HORAS", "MINUTOS", "SEGUNDOS"];
 export function IsaInvitation({
@@ -22,6 +24,8 @@ export function IsaInvitation({
   localPhotos = false,
   saveDate = false,
   audioUrl,
+  mirrorVideoUrl,
+  clubVideoUrl,
 }: Props) {
   const name = d.event.hosts[0] || "Invitación";
   const day = d.event.startsAt.slice(8, 10),
@@ -55,9 +59,17 @@ export function IsaInvitation({
   const [remaining, setRemaining] = useState<number | null>(null),
     [playing, setPlaying] = useState(false),
     [copied, setCopied] = useState(false),
-    [audioError, setAudioError] = useState("");
+    [audioError, setAudioError] = useState(""),
+    [ambientVideo, setAmbientVideo] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const page = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setAmbientVideo(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
   useEffect(() => {
     const tick = () =>
       setRemaining(Math.max(0, Date.parse(d.event.startsAt) - Date.now()));
@@ -220,6 +232,9 @@ export function IsaInvitation({
           </div>
         )}
         <div className="isa-cover-shade" />
+        {ambientVideo && mirrorVideoUrl && (
+          <video className="isa-mirror-video" src={mirrorVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
+        )}
         <div className="isa-light-sweep" aria-hidden="true" />
         <div className="isa-disc isa-disc-one" aria-hidden="true" />
         <div className="isa-disc isa-disc-two" aria-hidden="true" />
@@ -251,6 +266,9 @@ export function IsaInvitation({
       {saveDate ? (
         <>
           <section className="isa-save-date isa-panel" data-isa-reveal>
+            {ambientVideo && clubVideoUrl && (
+              <video className="isa-club-video" src={clubVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
+            )}
             <div className="isa-mirror-orb" aria-hidden="true" />
             <span className="isa-overline">RESERVÁ LA FECHA</span>
             <p>{weekday}</p>
@@ -315,6 +333,9 @@ export function IsaInvitation({
             <p>Del {weekday.toLowerCase()} a la madrugada del día siguiente</p>
           </section>
           <section className="isa-countdown isa-panel" data-isa-reveal>
+            {ambientVideo && clubVideoUrl && (
+              <video className="isa-club-video" src={clubVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
+            )}
             <div className="isa-mirror-orb isa-count-orb" aria-hidden="true" />
             <span className="isa-overline">CUENTA REGRESIVA</span>
             <h2>LA NOCHE SE ACERCA</h2>
