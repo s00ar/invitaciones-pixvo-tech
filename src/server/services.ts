@@ -175,7 +175,7 @@ export async function assertMedia(
     if (
       (image && !m.mime.startsWith("image/")) ||
       (doc.theme.videoId === mid && !m.mime.startsWith("video/")) ||
-      (doc.blocks.some((b) => b.props.audioId === mid) &&
+      (doc.blocks.some((b) => b.props.audioId === mid || b.props.saveAudioId === mid) &&
         !m.mime.startsWith("audio/"))
     )
       fail(422, "El tipo del archivo no corresponde a su uso en el diseño");

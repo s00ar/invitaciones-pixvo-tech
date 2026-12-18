@@ -152,6 +152,7 @@ const props = z
     url: https.optional(),
     hashtag: text(100).optional(),
     audioId: mediaId.optional(),
+    saveAudioId: mediaId.optional(),
     volume: z.number().min(0).max(1).optional(),
     spotify: https
       .refine(
@@ -452,6 +453,7 @@ export function referencedMedia(d: InvitationDocument) {
         d.theme.posterId,
         ...d.blocks.flatMap((b) => [
           b.props.audioId,
+          b.props.saveAudioId,
           ...(b.props.photos ?? []).map((p) => p.mediaId),
         ]),
       ].filter((v): v is string => !!v),
@@ -543,6 +545,6 @@ export function validatePlan(d: InvitationDocument, e: Entitlements) {
     throw new Error("La galería supera el límite del plan");
   if (d.theme.videoId && !e.video)
     throw new Error("El video requiere un plan habilitado");
-  if (d.blocks.some((b) => b.enabled && b.props.audioId) && !e.audio)
+  if (d.blocks.some((b) => b.enabled && (b.props.audioId || b.props.saveAudioId)) && !e.audio)
     throw new Error("El audio requiere un plan habilitado");
 }

@@ -19,7 +19,7 @@ const allowed: Record<BlockType, string[]> = {
   gallery: ["title", "photos"],
   dressCode: ["title", "text"],
   gifts: ["title", "text", "alias", "holder", "url"],
-  music: ["title", "audioId", "volume", "spotify"],
+  music: ["title", "audioId", "saveAudioId", "volume", "spotify"],
   social: ["title", "url", "hashtag"],
   songRequests: ["title"],
   agenda: ["title", "items"],

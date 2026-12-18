@@ -202,6 +202,17 @@ $pixvo_migration_5$;
   end if;
 end $pixvo_apply_5$;
 
+do $pixvo_apply_6$ begin
+  if not exists (select 1 from public.pixvo_migrations where name='202612180001_isa_exclusive.sql') then
+    execute $pixvo_migration_6$
+alter table public.exclusive_events drop constraint if exists exclusive_events_design_check;
+alter table public.exclusive_events add constraint exclusive_events_design_check check(design in ('azul','isa'));
+
+$pixvo_migration_6$;
+    insert into public.pixvo_migrations(name) values('202612180001_isa_exclusive.sql');
+  end if;
+end $pixvo_apply_6$;
+
 insert into public.templates(id,version,category,config) values('pixvo-editorial-minimal',1,'weddings','{"id":"pixvo-editorial-minimal","version":1,"name":"Votos Editoriales","category":"weddings","tier":"standard","family":"editorial","freeStyle":false,"theme":{"accent":"#6d6351","background":"#14100a","foreground":"#ffffff","headingFont":"Playfair Display","bodyFont":"Inter Tight","radius":8},"backgroundAsset":"assets/backgrounds/pixvo-editorial-minimal.svg","blocks":["hero","countdown","venues","message","rsvp"],"optionalBlocks":["calendar","gallery","dressCode","gifts","music","social","songRequests","agenda"],"layoutNotes":"Hero centrado, tipografía serif, separadores finos y espacios amplios."}'::jsonb) on conflict(id) do nothing;
 
 insert into public.templates(id,version,category,config) values('pixvo-romantic-garden',1,'weddings','{"id":"pixvo-romantic-garden","version":1,"name":"Jardín de Seda","category":"weddings","tier":"standard","family":"ornamental","freeStyle":false,"theme":{"accent":"#f0b5b5","background":"#1a0d10","foreground":"#ffffff","headingFont":"DM Serif Display","bodyFont":"Inter Tight","radius":8},"backgroundAsset":"assets/backgrounds/pixvo-romantic-garden.svg","blocks":["hero","countdown","venues","message","rsvp"],"optionalBlocks":["calendar","gallery","dressCode","gifts","music","social","songRequests","agenda"],"layoutNotes":"Marco ornamental, nombres protagonistas y tarjetas delicadas."}'::jsonb) on conflict(id) do nothing;

@@ -242,3 +242,9 @@ En producción, el catálogo y la primera creación desde estas vistas previas r
 ## Orden del catálogo — 2026-11-22
 
 Las plantillas Neón Costero aparecen primero en /templates cuando coinciden con los filtros y están activas. Se conserva el orden relativo del resto del catálogo. El recorrido E2E del catálogo comprueba las primeras dos tarjetas.
+
+## Exclusiva Isa — 2026-12-18
+
+La invitación y el Save the Date tienen rutas separadas, composición adaptable, animaciones, fotos privadas, control de música independiente y RSVP en la plataforma. Los dos MP3 se cargan por el servicio de medios y se reproducen solo tras una acción del visitante. El Save the Date usa una sola foto. `saveAudioId` forma parte del documento, de la proyección pública y de la validación de medios. La migración amplía los diseños exclusivos admitidos a `isa`.
+
+La vista previa local fue revisada en móvil y escritorio en el entorno de trabajo original. En la rama de publicación se verificaron typecheck, lint, build y las pruebas de bootstrap; el resto de las pruebas se vuelven a ejecutar antes de integrar. La versión alojada requiere aplicar la migración, configurar la cuenta propietaria, cargar los medios privados y publicar mediante un derecho de pago verificado. No se asignó un pago ni se inventó un contacto.

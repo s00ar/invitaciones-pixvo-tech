@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { AzulInvitation } from "@/components/azul-invitation";
+import { IsaInvitation } from "@/components/isa-invitation";
 import { getPublic } from "@/server/services";
 import { exclusiveBySlug } from "@/server/exclusives";
 import { AppError } from "@/server/errors";
@@ -15,13 +16,15 @@ export default async function Page({
 }) {
   const { slug } = await params;
   const exclusive = await exclusiveBySlug(slug);
-  if (exclusive?.design !== "azul") notFound();
+  if (exclusive?.design !== "azul" && exclusive?.design !== "isa") notFound();
   const d = await getPublic(slug).catch((e) => {
     if (e instanceof AppError && e.status === 404) notFound();
     throw e;
   });
   const audio = d.blocks.find((b) => b.type === "music" && b.enabled)?.props
     .audioId;
+  if (exclusive.design === "isa")
+    return <IsaInvitation document={d} slug={slug} audioUrl={audio ? `/api/media/${audio}?slug=${encodeURIComponent(slug)}` : undefined} />;
   return (
     <AzulInvitation
       document={d}

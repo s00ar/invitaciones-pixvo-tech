@@ -41,6 +41,6 @@ export default async function PublicPage({
     throw e;
   });
   const { guest } = await searchParams;
-  if ((await exclusiveBySlug(slug))?.design === "azul") redirect(`/exclusivas/${slug}`);
+  if (["azul", "isa"].includes((await exclusiveBySlug(slug))?.design ?? "")) redirect(`/exclusivas/${slug}`);
   return <InvitationRenderer document={doc} slug={slug} guest={guest} />;
 }

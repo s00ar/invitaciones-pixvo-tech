@@ -33,7 +33,7 @@ it("el SQL entregado aplica el esquema completo una vez y conserva ajustes y dat
     expect((await db.query("select * from templates")).rows).toHaveLength(29);
     expect(
       (await db.query("select * from pixvo_migrations")).rows,
-    ).toHaveLength(6);
+    ).toHaveLength(7);
     expect(
       (
         await db.query<{ price_minor: number }>(
@@ -133,11 +133,11 @@ it("actualiza una base de tres migraciones conservando órdenes previas y restri
     `);
     expect(
       (await db.query("select * from pixvo_migrations")).rows,
-    ).toHaveLength(5);
+    ).toHaveLength(6);
     await db.exec(sql);
     expect(
       (await db.query("select * from pixvo_migrations")).rows,
-    ).toHaveLength(6);
+    ).toHaveLength(7);
     expect(
       (
         await db.query(
