@@ -59,8 +59,8 @@ for (const plan of plans) {
   const installed = require.resolve("minimatch/package.json", {
     paths: [root],
   });
-  if (JSON.parse(readFileSync(installed, "utf8")).version !== "11.0.1")
-    throw new Error(`Expected patched minimatch 11.0.1 for ${plan.name}`);
+  if (JSON.parse(readFileSync(installed, "utf8")).version !== "11.0.13")
+    throw new Error(`Expected patched minimatch 11.0.13 for ${plan.name}`);
   for (const relative of plan.files) {
     const file = path.join(root, relative);
     const original = readFileSync(file, "utf8");
