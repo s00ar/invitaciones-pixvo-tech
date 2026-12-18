@@ -232,6 +232,9 @@ export function IsaInvitation({
           </div>
         )}
         <div className="isa-cover-shade" />
+        {ambientVideo && clubVideoUrl && (
+          <video className="isa-cover-ambient" src={clubVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
+        )}
         {ambientVideo && mirrorVideoUrl && (
           <video className="isa-mirror-video" src={mirrorVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
         )}
