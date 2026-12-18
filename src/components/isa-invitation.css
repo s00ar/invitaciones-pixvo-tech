@@ -118,10 +118,6 @@
   letter-spacing: -0.105em;
   line-height: 0.9;
   margin: 15px 0 7px;
-  padding-right: 0.09em;
-}
-.isa-period {
-  color: #d0d5dd;
 }
 .isa-cover-copy p {
   font-size: clamp(12px, 1.4vw, 16px);

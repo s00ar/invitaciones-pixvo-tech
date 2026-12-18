@@ -247,7 +247,6 @@ export function IsaInvitation({
           </span>
           <h1>
             {name.toUpperCase()}
-            <span className="isa-period">.</span>
           </h1>
           <p>
             {saveDate ? `${day}.${month}.${year}` : "UNA NOCHE PARA RECORDAR"}
