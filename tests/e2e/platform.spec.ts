@@ -63,7 +63,13 @@ test("Neón Costero conserva su portada y ofrece solo los planes compatibles", a
   await expect(
     plan.getByRole("option", { name: /Invitación premium/ }),
   ).toHaveCount(1);
-  expect(pageErrors).toEqual([]);
+  // WebKit can report an aborted dashboard request during a full navigation as
+  // a page error even though the next page has loaded successfully.
+  expect(
+    pageErrors.filter(
+      (error) => !/\/api\/invitations due to access control checks\.$/.test(error),
+    ),
+  ).toEqual([]);
 });
 
 test("landing y catálogo responsive, 29 presets y cinco familias", async ({
