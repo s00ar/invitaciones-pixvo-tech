@@ -20,6 +20,8 @@ type Data = {
     slug: string;
     status: string;
     revision: number;
+    exclusive_design: string | null;
+    public_available: boolean;
   }[];
   orders: {
     id: string;
@@ -170,7 +172,7 @@ export function Admin() {
       </div>
       <div className="tabs">
         {[
-          ["events", "Eventos"],
+          ["events", "Invitaciones"],
           ["templates", "Templates"],
           ["plans", "Planes"],
           ["orders", "Pagos"],
@@ -212,12 +214,16 @@ export function Admin() {
           )}
           {tab === "templates" && (
             <div className="panel table-wrap">
+              <p className="notice">
+                Diseños del catálogo que los usuarios pueden elegir al crear una
+                invitación.
+              </p>
               <table>
                 <thead>
                   <tr>
                     <th>Template</th>
                     <th>Categoría</th>
-                    <th>Disponible</th>
+                    <th>Estado del catálogo</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,6 +237,7 @@ export function Admin() {
                         {categories[t.category as keyof typeof categories]}
                       </td>
                       <td>
+                        <small>{t.active ? "Disponible" : "Oculto"}</small>
                         <button
                           className="button small ghost"
                           onClick={() =>
@@ -248,6 +255,7 @@ export function Admin() {
           )}
           {tab === "events" && (
             <div className="panel table-wrap">
+              <h2>Invitaciones ({data.events.length})</h2>
               <table>
                 <thead>
                   <tr>
@@ -267,6 +275,30 @@ export function Admin() {
                       <td>{statusLabels[i.status]}</td>
                       <td>{i.revision}</td>
                       <td>
+                        <a
+                          className="button small ghost"
+                          href={`/admin/invitaciones/${i.id}/preview`}
+                        >
+                          Ver vista previa
+                        </a>{" "}
+                        {i.exclusive_design === "isa" && (
+                          <a
+                            className="button small ghost"
+                            href={`/admin/invitaciones/${i.id}/preview?piece=save-the-date`}
+                          >
+                            Save the Date
+                          </a>
+                        )}{" "}
+                        {i.public_available && (
+                          <a
+                            className="button small ghost"
+                            href={`/i/${i.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Ver publicada
+                          </a>
+                        )}{" "}
                         <button
                           className="button small ghost"
                           onClick={() =>

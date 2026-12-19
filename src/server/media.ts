@@ -162,6 +162,15 @@ export async function getMedia(id: string, user: User | null, slug?: string) {
     ).rows[0];
     if (!m) fail(404, "Archivo no encontrado");
     if (user?.id === m.owner_id) return m;
+    if (user?.role === "admin") {
+      const draft = (
+        await db.query<{ draft_json: InvitationDocument }>(
+          "select draft_json from invitations where id=$1",
+          [m.event_id],
+        )
+      ).rows[0];
+      if (draft && referencedMedia(draft.draft_json).includes(id)) return m;
+    }
     if (!slug) fail(404, "Archivo no encontrado");
     const { document } = await publicInvitation(db, slug);
     if (!referencedMedia(document).includes(id))

@@ -262,3 +262,9 @@ A pedido posterior, el bucle de luces de bolas disco se usa también como superp
 CI del overlay (run 50374588101): Chromium y Firefox aprobaron la suite completa. WebKit falló dos veces en `video.spec.ts` por timeout al cerrar el contexto del navegador con media en reproducción; no falló una aserción de Isa. Es el caso intermitente ya registrado en noviembre y pasó en el run anterior 50372147003. No se afirma suite global verde para el commit del overlay. La comprobación de la portada local confirmó `readyState=4`, reproducción activa y silencio de ambos bucles en Chromium.
 
 El punto decorativo tras ISA se veía como un cuadrado por el tamaño y la fuente de la portada. Se retiró y se comprobó visualmente en la vista previa móvil que el título muestra solo ISA, centrado y sin el cuadrado. Lint y tipos aprobados; no cambia contenido del evento ni RSVP.
+
+## Vistas previas administrativas
+
+El panel `/admin` lista todas las invitaciones y distingue el catálogo de templates de los eventos reales. Cada invitación tiene una vista previa del borrador, reservada al rol admin verificado en servidor. Las exclusivas usan su renderer original y, para Isa, se incluye el acceso al Save the Date. El enlace publicado solo aparece si existe una versión publicada vigente. La lectura administrativa de medios se limita a archivos referenciados por el borrador; los usuarios comunes conservan el aislamiento. La vista previa se abre sin slug público y no habilita RSVP ni publicación. La publicación continúa requiriendo un derecho asociado a una orden aprobada.
+
+Pruebas locales: 91 pruebas unitarias, dos E2E administrativos (registro de pago, vista previa privada, medios y rechazo de publicación sin pago), lint y tipos aprobados.

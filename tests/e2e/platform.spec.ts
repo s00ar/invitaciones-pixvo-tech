@@ -558,3 +558,74 @@ test("cinco muestras XV, estilos accesibles y selección persistente en editor y
     ).status(),
   ).toBe(422);
 });
+
+test("admin puede revisar invitaciones de otros propietarios sin habilitar la publicación", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  const created = await page.request.post("/api/invitations", {
+    data: { templateId: "pixvo-free-xv" },
+  });
+  expect(created.status()).toBe(201);
+  const { id } = await created.json();
+  const event = await (await page.request.get(`/api/invitations/${id}`)).json();
+  const url = `/admin/invitaciones/${event.id}/preview`;
+  const photo = await sharp({
+    create: { width: 100, height: 100, channels: 3, background: "#999999" },
+  })
+    .jpeg()
+    .toBuffer();
+  const upload = await page.request.post(`/api/invitations/${event.id}/media`, {
+    multipart: {
+      authorized: "true",
+      file: { name: "preview.jpg", mimeType: "image/jpeg", buffer: photo },
+    },
+  });
+  expect(upload.status()).toBe(201);
+  const mediaId = (await upload.json()).id;
+  const media = `/api/media/${mediaId}`;
+  event.draft_json.theme.backgroundMediaId = mediaId;
+  expect((await page.request.patch(`/api/invitations/${id}`, { data: { document: event.draft_json, expectedRevision: event.revision } })).status()).toBe(200);
+  expect((await page.request.post(`/api/invitations/${id}/publish`, { data: { expectedRevision: event.revision + 1 } })).status()).toBe(403);
+  expect((await page.request.get(url)).status()).toBe(404);
+  expect((await page.request.get(`/api/public/${event.slug}`)).status()).toBe(
+    404,
+  );
+  const adminContext = await browser.newContext();
+  try {
+    const admin = await adminContext.newPage();
+    await login(admin, "admin@example.test");
+    await admin.goto("/admin");
+    const row = admin.getByRole("row").filter({ hasText: event.slug });
+    await expect(
+      row.getByRole("link", { name: "Ver vista previa" }),
+    ).toBeVisible();
+    await expect(row.getByRole("link", { name: "Ver publicada" })).toHaveCount(
+      0,
+    );
+    await expect(
+      admin
+        .getByRole("row")
+        .filter({ hasText: "e2e-publica" })
+        .getByRole("link", { name: "Ver publicada" }),
+    ).toBeVisible();
+    await row.getByRole("link", { name: "Ver vista previa" }).click();
+    await expect(
+      admin.getByText("Vista previa privada", { exact: false }),
+    ).toBeVisible();
+    await expect(admin.locator(".invitation")).toBeVisible();
+    expect((await admin.request.get(media)).status()).toBe(200);
+    const other = await browser.newContext();
+    try {
+      const visitor = await other.newPage();
+      await login(visitor, "other@example.test");
+      expect((await visitor.request.get(url)).status()).toBe(404);
+      expect((await visitor.request.get(media)).status()).toBe(404);
+    } finally {
+      await other.close();
+    }
+  } finally {
+    await adminContext.close();
+  }
+});

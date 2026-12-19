@@ -430,7 +430,7 @@ async function route(request: Request, ctx: Context) {
             ).rows,
             events: (
               await db.query(
-                "select id,slug,status,revision,updated_at,draft_json->'event'->>'title' as title from invitations order by updated_at desc limit 200",
+                "select i.id,i.slug,i.status,i.revision,i.updated_at,i.draft_json->'event'->>'title' as title,e.design as exclusive_design,(i.status='published' and v.id is not null and i.expires_at>now() and (v.document_json->'event'->>'endsAt' is null or (v.document_json->'event'->>'endsAt')::timestamptz>now())) as public_available from invitations i left join exclusive_events e on e.event_id=i.id left join invitation_versions v on v.id=i.published_version_id and v.invitation_id=i.id order by i.updated_at desc",
               )
             ).rows,
             orders: (
