@@ -274,3 +274,9 @@ Pruebas locales: 91 pruebas unitarias, dos E2E administrativos (registro de pago
 La cuenta Auth de Mariana ya existía aunque el correo no estuviera confirmado; esa confirmación no impide crear la invitación a su nombre. Se aplicó la migración del diseño `isa` en Supabase y se creó el borrador `isa-xv` con su evento exclusivo. Se cargaron y registraron en Storage privado las cinco fotos optimizadas, los dos MP3 y los dos bucles MP4. El borrador referencia los nueve medios y quedó en revisión 4. La vista previa alojada exige iniciar sesión como propietaria o admin.
 
 La invitación aún no está publicada ni recibe RSVP público. El flujo de publicación requiere una orden aprobada con importe positivo; el cliente confirmó un cobro externo y el plan Personalizado, pero no aportó el importe. No se creó una orden ni se asignó un pago ficticio. Debe resolverse el registro auditable del cobro antes de publicar y probar la confirmación web en producción.
+
+## Apertura adicional de Isa
+
+Se agregó una pantalla inicial a la invitación definitiva, antes de la portada fotográfica. Usa el bucle de bolas disco ya almacenado, sin sonido, con el nombre Isa y un acceso directo a la portada. El Save the Date conserva su estructura separada. No se incorporaron las mariposas de la referencia, de acuerdo con la estética confirmada. El video se omite si el dispositivo prefiere reducir el movimiento.
+
+Verificación local: lint, typecheck y build aprobados. En la vista previa se revisaron las composiciones de escritorio y 390 px, se comprobó el enlace de apertura y se verificó que el Save the Date no muestra la pantalla nueva. El ajuste de posición del encabezado en modo vista previa evita que se superponga con su aviso.

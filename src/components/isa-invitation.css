@@ -40,7 +40,7 @@
   letter-spacing: 0.2em;
   font-weight: 800;
 }
-.isa-preview + .isa-topbar {
+.isa-preview ~ .isa-topbar {
   top: 36px;
 }
 .isa-topbar i {
@@ -71,6 +71,90 @@
   background: #1f242a;
   padding: 10px;
 }
+.isa-opening {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 600px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #303139, #090a0d 72%);
+  text-align: center;
+}
+.isa-opening-video,
+.isa-opening-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.isa-opening-video {
+  z-index: -3;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25);
+  opacity: 0.78;
+  pointer-events: none;
+}
+.isa-opening-shade {
+  z-index: -2;
+  background: linear-gradient(180deg, #05060977, #090a0d19 42%, #050609c9);
+}
+.isa-opening-disc {
+  position: absolute;
+  z-index: -1;
+  width: clamp(72px, 13vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-linear-gradient(0deg, #e8ebf3b8 0 3px, #4b505c 4px 7px);
+  box-shadow: inset -20px -20px 30px #000b, 0 0 48px #e8edf344;
+  opacity: 0.65;
+  animation: isa-float 7s ease-in-out infinite;
+}
+.isa-opening-disc-one { top: 16%; left: 18%; }
+.isa-opening-disc-two { top: 11%; right: 20%; width: clamp(105px, 19vw, 280px); animation-delay: -2s; }
+.isa-opening-disc-three { top: 33%; left: 45%; width: clamp(56px, 8vw, 115px); animation-delay: -4s; }
+.isa-opening-content {
+  position: relative;
+  margin-top: 21vh;
+  padding: 0 22px;
+  text-shadow: 0 3px 28px #000;
+}
+.isa-opening-play {
+  width: 72px;
+  height: 72px;
+  margin: 28px auto 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  color: white;
+  background: #07080b9c;
+  text-decoration: none;
+  font-size: 24px;
+  box-shadow: 0 0 35px #fff3;
+  transition: transform 250ms ease, background 250ms ease;
+}
+.isa-opening-play:hover { transform: scale(1.08); background: #363b44d9; }
+.isa-opening-play span { margin-left: 4px; }
+.isa-opening .isa-opening-name {
+  margin: 0;
+  font: 500 clamp(88px, 17vw, 220px)/1 "Space Grotesk", Arial, sans-serif;
+  letter-spacing: -0.09em;
+  text-transform: uppercase;
+  background: linear-gradient(140deg, #fff, #8e939d 45%, #f7f8fa 72%, #747b86);
+  color: transparent;
+  background-clip: text;
+}
+.isa-opening-content p,
+.isa-opening-scroll { font-size: 11px; font-weight: 800; letter-spacing: 0.25em; }
+.isa-opening-scroll {
+  position: absolute;
+  bottom: 30px;
+  color: white;
+  text-decoration: none;
+}
+.isa-opening-scroll span { display: block; margin-top: 8px; font-size: 20px; }
 .isa-cover {
   height: 100svh;
   min-height: 640px;
@@ -500,6 +584,12 @@
   }
 }
 @media (max-width: 600px) {
+  .isa-opening-disc-one { top: 18%; left: 7%; }
+  .isa-opening-disc-two { top: 14%; right: 6%; }
+  .isa-opening-disc-three { top: 31%; left: 42%; }
+  .isa-opening-content { margin-top: 20vh; }
+  .isa-opening .isa-opening-name { font-size: 23vw; }
+  .isa-opening-content p { font-size: 9px; }
   .isa-topbar {
     padding: 18px;
   }

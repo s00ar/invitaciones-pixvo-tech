@@ -211,7 +211,36 @@ export function IsaInvitation({
           {audioError}
         </p>
       )}
-      <section className={`isa-cover ${saveDate ? "isa-save-cover" : ""}`}>
+      {!saveDate && (
+        <section className="isa-opening" aria-label={`Abrir invitación de ${name}`}>
+          {ambientVideo && clubVideoUrl && (
+            <video
+              className="isa-opening-video"
+              src={clubVideoUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+            />
+          )}
+          <div className="isa-opening-shade" aria-hidden="true" />
+          <div className="isa-opening-disc isa-opening-disc-one" aria-hidden="true" />
+          <div className="isa-opening-disc isa-opening-disc-two" aria-hidden="true" />
+          <div className="isa-opening-disc isa-opening-disc-three" aria-hidden="true" />
+          <div className="isa-opening-content">
+            <span className="isa-overline">MIS XV</span>
+            <a className="isa-opening-play" href="#isa-portada" aria-label="Abrir invitación de Isa">
+              <span aria-hidden="true">▶</span>
+            </a>
+            <p className="isa-opening-name">{name}</p>
+            <p>UNA NOCHE PARA RECORDAR</p>
+          </div>
+          <a className="isa-opening-scroll" href="#isa-portada">DESLIZÁ PARA ENTRAR <span aria-hidden="true">↓</span></a>
+        </section>
+      )}
+      <section id="isa-portada" className={`isa-cover ${saveDate ? "isa-save-cover" : ""}`}>
         {hero ? (
           <Image
             src={hero}
