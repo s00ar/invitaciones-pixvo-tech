@@ -513,11 +513,11 @@
 }
 .isa-end {
   position: relative;
-  min-height: 650px;
+  min-height: 760px;
   display: grid;
   place-items: center;
   text-align: center;
-  padding: 80px 24px;
+  padding: 54px 24px 32px;
   isolation: isolate;
 }
 .isa-end img {
@@ -533,21 +533,32 @@
 }
 .isa-end div:last-child {
   max-width: 850px;
+  width: min(100%, 850px);
+  min-height: 674px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
 }
 .isa-end h2 {
   font-family: "Space Grotesk", Arial, sans-serif;
-  font-size: clamp(40px, 7vw, 95px);
+  margin: 14px auto 0;
+  max-width: 780px;
+  font-size: clamp(30px, 5.2vw, 72px);
   line-height: 1;
   letter-spacing: -0.07em;
 }
 .isa-end b {
   display: block;
-  font-size: 45px;
+  font-size: clamp(34px, 5vw, 58px);
   letter-spacing: -0.08em;
 }
 .isa-end a {
   display: block;
-  margin-top: 50px;
+  align-self: end;
+  margin-top: auto;
+  padding-top: 24px;
   color: #d4d7dd;
   font-size: 11px;
   letter-spacing: 0.2em;
