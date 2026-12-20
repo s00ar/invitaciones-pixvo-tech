@@ -31,7 +31,13 @@ const requestSchema = z.union([
 ]);
 
 type Account = { id: string; email: string; active: boolean; version: string };
-type Event = { id: string; title: string; slug: string; design: string | null };
+type Event = {
+  id: string;
+  title: string;
+  slug: string;
+  design: string | null;
+  status: string;
+};
 export type AccessResult = {
   email: string;
   account: Account | null;
@@ -147,7 +153,8 @@ const transferable = `i.owner_id=$1 and i.status='draft' and i.entitlement is nu
  and not exists(select 1 from guest_parties where event_id=i.id)
  and not exists(select 1 from song_requests where event_id=i.id)
  and not exists(select 1 from exclusive_events where event_id=i.id)`;
-const fields = "i.id,i.slug,i.draft_json->'event'->>'title' as title";
+const fields =
+  "i.id,i.slug,i.status,i.draft_json->'event'->>'title' as title";
 export async function manageAccess(
   actor: User,
   input: unknown,

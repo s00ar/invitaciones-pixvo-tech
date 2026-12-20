@@ -154,7 +154,11 @@ export function Dashboard() {
                   {i.exclusive_design === "isa" && (
                     <Link
                       className="button small ghost"
-                      href={`/exclusivas/${i.slug}/preview?piece=save-the-date`}
+                      href={
+                        i.status === "published"
+                          ? `/exclusivas/${i.slug}/save-the-date`
+                          : `/exclusivas/${i.slug}/preview?piece=save-the-date`
+                      }
                     >
                       Save the Date
                     </Link>

@@ -27,8 +27,13 @@ export function accessMessage(
     if (event.design) {
       const preview =
         origin + "/exclusivas/" + encodeURIComponent(event.slug) + "/preview";
-      if (event.design === "isa")
-        lines.push("Save the Date · " + preview + "?piece=save-the-date");
+      if (event.design === "isa") {
+        const saveDate =
+          event.status === "published"
+            ? origin + "/exclusivas/" + encodeURIComponent(event.slug) + "/save-the-date"
+            : preview + "?piece=save-the-date";
+        lines.push("Save the Date · " + saveDate);
+      }
       lines.push("Invitación · " + preview);
     } else lines.push("Editar invitación · " + path + "/editar");
     lines.push(
