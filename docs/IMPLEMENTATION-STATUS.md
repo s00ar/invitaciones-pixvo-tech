@@ -268,3 +268,9 @@ El punto decorativo tras ISA se veía como un cuadrado por el tamaño y la fuent
 El panel `/admin` lista todas las invitaciones y distingue el catálogo de templates de los eventos reales. Cada invitación tiene una vista previa del borrador, reservada al rol admin verificado en servidor. Las exclusivas usan su renderer original y, para Isa, se incluye el acceso al Save the Date. El enlace publicado solo aparece si existe una versión publicada vigente. La lectura administrativa de medios se limita a archivos referenciados por el borrador; los usuarios comunes conservan el aislamiento. La vista previa se abre sin slug público y no habilita RSVP ni publicación. La publicación continúa requiriendo un derecho asociado a una orden aprobada.
 
 Pruebas locales: 91 pruebas unitarias, dos E2E administrativos (registro de pago, vista previa privada, medios y rechazo de publicación sin pago), lint y tipos aprobados.
+
+## Provisión de Isa en producción
+
+La cuenta Auth de Mariana ya existía aunque el correo no estuviera confirmado; esa confirmación no impide crear la invitación a su nombre. Se aplicó la migración del diseño `isa` en Supabase y se creó el borrador `isa-xv` con su evento exclusivo. Se cargaron y registraron en Storage privado las cinco fotos optimizadas, los dos MP3 y los dos bucles MP4. El borrador referencia los nueve medios y quedó en revisión 4. La vista previa alojada exige iniciar sesión como propietaria o admin.
+
+La invitación aún no está publicada ni recibe RSVP público. El flujo de publicación requiere una orden aprobada con importe positivo; el cliente confirmó un cobro externo y el plan Personalizado, pero no aportó el importe. No se creó una orden ni se asignó un pago ficticio. Debe resolverse el registro auditable del cobro antes de publicar y probar la confirmación web en producción.
