@@ -198,10 +198,13 @@
 .isa-cover h1 {
   font-family: "Space Grotesk", Arial, sans-serif;
   font-size: clamp(7rem, 25vw, 23rem);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.105em;
   line-height: 0.9;
   margin: 15px 0 7px;
+  color: #f7f8fa;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 35%);
+  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 55%));
 }
 .isa-cover-copy p {
   font-size: clamp(12px, 1.4vw, 16px);
@@ -687,6 +690,8 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 45%);
+  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 55%));
   animation: isa-chrome 9s linear infinite;
 }
 .isa-light-sweep {

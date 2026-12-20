@@ -465,7 +465,6 @@ export function IsaInvitation({
 
 function IsaRSVP({ slug }: { slug?: string }) {
   const [response, setResponse] = useState("yes"),
-    [count, setCount] = useState(1),
     [busy, setBusy] = useState(false),
     [feedback, setFeedback] = useState(""),
     [error, setError] = useState(false),
@@ -495,9 +494,9 @@ function IsaRSVP({ slug }: { slug?: string }) {
             body: JSON.stringify({
               name: f.get("name"),
               response,
-              attendees: response === "yes" ? count : 0,
-              diet: "",
-              message: f.get("members") || "",
+              attendees: response === "yes" ? 1 : 0,
+              diet: f.get("diet") || "",
+              message: "",
               website: f.get("website") || "",
               ...(receipt.current ? { token: receipt.current } : {}),
             }),
@@ -548,29 +547,15 @@ function IsaRSVP({ slug }: { slug?: string }) {
         </label>
       </fieldset>
       {response === "yes" && (
-        <>
-          <label>
-            PERSONAS DEL GRUPO, INCLUYÉNDOTE
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
-              required
-            />
-          </label>
-          <label>
-            INTEGRANTES {count > 1 ? "(REQUERIDO)" : "(OPCIONAL)"}
-            <textarea
-              name="members"
-              maxLength={1000}
-              rows={3}
-              required={count > 1}
-              placeholder="Nombres y apellidos de quienes asistirán"
-            />
-          </label>
-        </>
+        <label>
+          RESTRICCIÓN ALIMENTARIA (OPCIONAL)
+          <textarea
+            name="diet"
+            maxLength={500}
+            rows={3}
+            placeholder="Contanos si tenés alguna restricción alimentaria"
+          />
+        </label>
       )}
       <input
         className="isa-honeypot"
