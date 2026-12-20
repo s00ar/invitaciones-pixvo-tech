@@ -288,3 +288,11 @@ La invitación aún no está publicada ni recibe RSVP público. El flujo de publ
 Se agregó una pantalla inicial a la invitación definitiva, antes de la portada fotográfica. Usa el bucle de bolas disco ya almacenado, sin sonido, con el nombre Isa y un acceso directo a la portada. El Save the Date conserva su estructura separada. No se incorporaron las mariposas de la referencia, de acuerdo con la estética confirmada. El video se omite si el dispositivo prefiere reducir el movimiento.
 
 Verificación local: lint, typecheck y build aprobados. En la vista previa se revisaron las composiciones de escritorio y 390 px, se comprobó el enlace de apertura y se verificó que el Save the Date no muestra la pantalla nueva. El ajuste de posición del encabezado en modo vista previa evita que se superponga con su aviso.
+
+## Acceso de Mariana, panel y mantenimiento — 2026-12-20
+
+La cuenta de Mariana quedó activada como propietaria de la exclusiva Isa. El panel de administración permite activar cuentas y restablecer claves temporales tras una confirmación explícita; la clave solo se muestra durante la operación y no se conserva en el repositorio. La invitación y el Save the Date tienen vistas previas separadas. El dashboard del propietario ahora muestra ambos enlaces en la tarjeta de Isa. La prueba E2E inicia sesión con la cuenta recién activada y comprueba los dos destinos.
+
+Se actualizaron Next.js y eslint-config-next a 16.5.3 para resolver los avisos de seguridad de la versión anterior. La auditoría local de dependencias informa cero vulnerabilidades. Se sustituyeron las contraseñas constantes de cuentas ficticias en los E2E por valores aleatorios generados para cada ejecución. El aviso de GitGuardian apuntaba a una de esas constantes en un commit anterior; no era una credencial de producción. El historial conserva aquel commit, sin reescritura.
+
+Se corrigió el estado de guardado del editor para que una respuesta de una revisión anterior no anuncie que los cambios más recientes ya están guardados. Las pruebas E2E esperan la respuesta del guardado antes de navegar. Verificaciones locales: build, typecheck, lint, 95 pruebas unitarias y prueba E2E de acceso en Chromium aprobados. La suite completa de navegadores se vuelve a ejecutar en CI tras integrar estos cambios.

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
+import { fixturePassword } from "./test-credentials";
 import { templates } from "../../src/domain/document";
 import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
@@ -7,7 +8,7 @@ const fixture = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 async function login(page: Page, email = "owner@example.test") {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/app$/);
 }
@@ -36,7 +37,9 @@ test("Neón Costero conserva su portada y ofrece solo los planes compatibles", a
     await expect(
       page.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("18 de diciembre de 2027 · 21:00")).toBeVisible();
+    await expect(
+      page.getByText("18 de diciembre de 2027 · 21:00"),
+    ).toBeVisible();
     await expect(page.locator(".coastal-illustrated")).toHaveCSS(
       "background-image",
       new RegExp(`pixvo-neon-costero-${variant}\\.webp`),
@@ -67,7 +70,8 @@ test("Neón Costero conserva su portada y ofrece solo los planes compatibles", a
   // a page error even though the next page has loaded successfully.
   expect(
     pageErrors.filter(
-      (error) => !/\/api\/invitations due to access control checks\.$/.test(error),
+      (error) =>
+        !/\/api\/invitations due to access control checks\.$/.test(error),
     ),
   ).toEqual([]);
 });
@@ -370,7 +374,11 @@ test("API y UI aíslan propietarios, CSV, medios, pagos y administración", asyn
     ).status(),
   ).toBe(404);
   expect((await page.request.get("/api/admin")).status()).toBe(403);
-  expect((await page.request.post("/api/admin/manual-payments", { data: {} })).status()).toBe(403);
+  expect(
+    (
+      await page.request.post("/api/admin/manual-payments", { data: {} })
+    ).status(),
+  ).toBe(403);
   await page.goto(`/app/invitaciones/${fixture}/editar`);
   await expect(
     page.getByRole("heading", { name: "Este enlace no está disponible." }),
@@ -429,27 +437,43 @@ test("admin configura visibilidad, registra efectivo y habilita compartir con au
   });
   expect(result.status()).toBe(422);
   await row.getByRole("button", { name: "Activar", exact: true }).click();
-  const created = await page.request.post("/api/invitations", { data: { templateId: "pixvo-free-xv" } });
+  const created = await page.request.post("/api/invitations", {
+    data: { templateId: "pixvo-free-xv" },
+  });
   expect(created.status()).toBe(201);
   const event = await created.json();
   await page.reload();
   await page.getByRole("button", { name: "Pagos", exact: true }).click();
-  await page.getByRole("button", { name: "Registrar pago recibido", exact: true }).click();
-  await page.getByRole("combobox", { name: /^Invitación/ }).selectOption(event.id);
+  await page
+    .getByRole("button", { name: "Registrar pago recibido", exact: true })
+    .click();
+  await page
+    .getByRole("combobox", { name: /^Invitación/ })
+    .selectOption(event.id);
   await page.getByRole("combobox", { name: /^Plan/ }).selectOption("custom");
   await page.getByLabel("Importe recibido en pesos argentinos").fill("100000");
   await page.getByLabel("Medio de pago").selectOption("cash");
   await page.getByLabel("Nota o referencia").fill("Efectivo de prueba");
-  await page.getByLabel("Confirmo que este pago ya fue recibido", { exact: false }).check();
+  await page
+    .getByLabel("Confirmo que este pago ya fue recibido", { exact: false })
+    .check();
   await page.getByRole("button", { name: "Confirmar pago recibido" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Pago registrado" })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Pago registrado" }),
+  ).toBeVisible();
   await expect(page.getByText("Pago manual", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Auditoría", exact: true }).click();
-  await expect(page.getByRole("row").filter({ hasText: "payment.manual.approved" })).toContainText("Efectivo de prueba");
+  await expect(
+    page.getByRole("row").filter({ hasText: "payment.manual.approved" }),
+  ).toContainText("Efectivo de prueba");
   await page.goto(`/app/invitaciones/${event.id}/compartir`);
   await page.getByRole("button", { name: "Publicar y compartir" }).click();
-  await expect(page.getByRole("button", { name: "Copiar enlace", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Abrir invitación" })).toHaveAttribute("href", /\/i\//);
+  await expect(
+    page.getByRole("button", { name: "Copiar enlace", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Abrir invitación" }),
+  ).toHaveAttribute("href", /\/i\//);
 });
 
 test("cinco muestras XV, estilos accesibles y selección persistente en editor y encargo", async ({
@@ -506,14 +530,23 @@ test("cinco muestras XV, estilos accesibles y selección persistente en editor y
     page.getByRole("heading", { name: "Qué bueno verte." }),
   ).toBeVisible();
   await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/app\/invitaciones\/.+\/editar$/);
   await expect(page.locator(".invitation.sample-envelope")).toBeVisible();
   const editorURL = page.url();
+  const savedDocument = () =>
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" &&
+        new URL(response.url()).pathname ===
+          "/api/invitations/" + editorURL.split("/").at(-2),
+    );
+  const savedTitle = savedDocument();
   await page
     .getByLabel("Nombre del evento", { exact: true })
     .fill("Los quince de Julieta");
+  expect((await savedTitle).status()).toBe(200);
   await expect(page.locator(".editor-title small")).toContainText("Guardado");
   await page.reload();
   await expect(
@@ -522,9 +555,11 @@ test("cinco muestras XV, estilos accesibles y selección persistente en editor y
   await page
     .getByRole("button", { name: "Estilo y diseño", exact: true })
     .click();
+  const savedStyle = savedDocument();
   await page
     .getByRole("combobox", { name: "Muestra personalizada XV" })
     .selectOption("butterfly");
+  expect((await savedStyle).status()).toBe(200);
   await expect(page.locator(".invitation.sample-butterfly")).toBeVisible();
   await expect(page.locator(".editor-title small")).toContainText("Guardado");
   const stored = await (
@@ -586,8 +621,20 @@ test("admin puede revisar invitaciones de otros propietarios sin habilitar la pu
   const mediaId = (await upload.json()).id;
   const media = `/api/media/${mediaId}`;
   event.draft_json.theme.backgroundMediaId = mediaId;
-  expect((await page.request.patch(`/api/invitations/${id}`, { data: { document: event.draft_json, expectedRevision: event.revision } })).status()).toBe(200);
-  expect((await page.request.post(`/api/invitations/${id}/publish`, { data: { expectedRevision: event.revision + 1 } })).status()).toBe(403);
+  expect(
+    (
+      await page.request.patch(`/api/invitations/${id}`, {
+        data: { document: event.draft_json, expectedRevision: event.revision },
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await page.request.post(`/api/invitations/${id}/publish`, {
+        data: { expectedRevision: event.revision + 1 },
+      })
+    ).status(),
+  ).toBe(403);
   expect((await page.request.get(url)).status()).toBe(404);
   expect((await page.request.get(`/api/public/${event.slug}`)).status()).toBe(
     404,

@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { fixturePassword, changedFixturePassword } from "./test-credentials";
 test.use({ trace: "off", screenshot: "off" });
 test("accesos de clientes · activación, claves, aislamiento, vinculación y vistas privadas", async ({
   page,
@@ -9,12 +10,11 @@ test("accesos de clientes · activación, claves, aislamiento, vinculación y vi
   const post = (data: unknown) => page.request.post(url, { data });
   const email = "pending@example.test";
   expect((await post({ action: "lookup", email })).status()).toBe(401);
-  await page.goto("/login");
+  await page.goto("/login?next=%2Fadmin");
   await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page).toHaveURL(/\/app$/);
-  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin$/);
   await page
     .getByRole("row")
     .filter({ hasText: "isa-xv" })
@@ -70,6 +70,16 @@ test("accesos de clientes · activación, claves, aislamiento, vinculación y vi
     const login = (password: string | undefined) =>
       client.request.post("/api/auth/login", { data: { email, password } });
     expect((await login(key)).ok()).toBe(true);
+    const clientPage = await client.newPage();
+    await clientPage.goto("/app");
+    const isaCard = clientPage.locator(".event-card");
+    await expect(
+      isaCard.getByRole("link", { name: "Save the Date" }),
+    ).toHaveAttribute("href", "/exclusivas/isa-xv/preview?piece=save-the-date");
+    await expect(
+      isaCard.getByRole("link", { name: "Ver diseño exclusivo" }),
+    ).toHaveAttribute("href", "/exclusivas/isa-xv/preview");
+    await clientPage.close();
     expect(
       (
         await client.request.post(url, { data: { action: "lookup", email } })
@@ -78,12 +88,12 @@ test("accesos de clientes · activación, claves, aislamiento, vinculación y vi
     expect(
       (
         await client.request.post("/api/auth/password", {
-          data: { password: "NewFixturePass2027!" },
+          data: { password: changedFixturePassword },
         })
       ).ok(),
     ).toBe(true);
     expect((await login(key)).status()).toBe(401);
-    expect((await login("NewFixturePass2027!")).ok()).toBe(true);
+    expect((await login(changedFixturePassword)).ok()).toBe(true);
     expect(
       (
         await post({

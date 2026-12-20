@@ -1,5 +1,6 @@
 // This fixture runner is test-only; no payment bypass is shipped in app routes.
 import { randomUUID, scryptSync } from "node:crypto";
+import { fixturePassword } from "./test-credentials";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
@@ -7,6 +8,7 @@ import { transaction } from "../../src/server/db";
 import { makeDocument, defaultPlans } from "../../src/domain/document";
 import { applyPayment } from "../../src/server/payments";
 import { publish } from "../../src/server/services";
+process.env.PIXVO_E2E_PASSWORD ??= "E2E-" + randomUUID();
 process.env.PIXVO_LOCAL_DEV = "1";
 process.env.PIXVO_DATA_DIR = path.join(
   process.cwd(),
@@ -52,7 +54,7 @@ await transaction(async (db) => {
       [
         id,
         email,
-        `${salt}:${scryptSync("FixturePass2027!", salt, 64).toString("hex")}`,
+        `${salt}:${scryptSync(fixturePassword, salt, 64).toString("hex")}`,
       ],
     );
     await db.query(

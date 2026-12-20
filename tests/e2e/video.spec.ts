@@ -1,4 +1,5 @@
 import { test, expect, type Locator } from "./fixtures";
+import { fixturePassword } from "./test-credentials";
 import { readFile } from "node:fs/promises";
 
 const fixture = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
@@ -29,7 +30,7 @@ test("video real: cargar, reemplazar, controles, preview y publicación privada"
   test.setTimeout(120000);
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page
     .getByRole("button", { name: "Iniciar sesión", exact: true })
     .click();
@@ -66,6 +67,7 @@ test("video real: cargar, reemplazar, controles, preview y publicación privada"
   });
   const video = page.locator(".canvas-frame video");
   await select.selectOption(ids[0]);
+  await expect(video).toHaveAttribute("preload", "metadata");
   await page
     .getByRole("slider", { name: "Tamaño de botones", exact: true })
     .press("Home");
@@ -75,6 +77,7 @@ test("video real: cargar, reemplazar, controles, preview y publicación privada"
   await page
     .getByRole("button", { name: "Reproducir video", exact: true })
     .click();
+  await expect(video).toHaveJSProperty("paused", false);
   await advancing(video);
   await page.getByRole("button", { name: "Pausar video", exact: true }).click();
   await expect
@@ -177,6 +180,10 @@ test("video real: cargar, reemplazar, controles, preview y publicación privada"
   ).toBeVisible();
   await select.selectOption(ids[1]);
   await expect(page.locator(".canvas-frame [role=status]")).toHaveCount(0);
+  // Finish the editor playback before starting a second WebKit media pipeline.
+  await advancing(video);
+  await page.getByRole("button", { name: "Pausar video", exact: true }).click();
+  await expect(video).toHaveJSProperty("paused", true);
   const guest = await browser.newContext();
   try {
     const visitor = await guest.newPage();
@@ -207,22 +214,29 @@ test("video real: cargar, reemplazar, controles, preview y publicación privada"
         return restarted;
       })
       .toBe(true);
+    // At loop wraparound currentTime can be 0 while the new seek is pending.
+    // Confirm frames advance in the new loop before pausing and resuming it.
+    const publicVideo = visitor.locator("video");
+    await advancing(publicVideo);
+    await expect(publicVideo).toHaveJSProperty("seeking", false);
     await visitor
       .getByRole("button", { name: "Pausar video", exact: true })
       .click();
+    await expect(publicVideo).toHaveJSProperty("paused", true);
+    const pausedAt = await publicVideo.evaluate(
+      (v: HTMLVideoElement) => v.currentTime,
+    );
     await visitor
       .getByRole("button", { name: "Reproducir video", exact: true })
       .click();
-    await advancing(visitor.locator("video"));
+    await expect(publicVideo).toHaveJSProperty("paused", false);
+    await expect
+      .poll(() => publicVideo.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(pausedAt + 0.1);
     await expect(visitor.locator("video")).not.toHaveAttribute("controls");
     await visitor
       .getByRole("button", { name: "Pausar video", exact: true })
       .click();
-    await page
-      .locator("video")
-      .evaluateAll((nodes) =>
-        nodes.forEach((node) => (node as HTMLVideoElement).pause()),
-      );
     await visitor.screenshot({
       path: "test-results/evidence/video-publico.png",
     });
@@ -257,7 +271,7 @@ test("video sin respuesta muestra carga, permite reintentar y recupera la reprod
   test.setTimeout(90000);
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page
     .getByRole("button", { name: "Iniciar sesión", exact: true })
     .click();

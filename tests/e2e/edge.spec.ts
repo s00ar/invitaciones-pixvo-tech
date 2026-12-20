@@ -1,11 +1,12 @@
 import { test, expect, type Page } from "./fixtures";
+import { fixturePassword } from "./test-credentials";
 import sharp from "sharp";
 import type { Route } from "@playwright/test";
 
 async function draft(page: Page) {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page
     .getByRole("button", { name: "Iniciar sesión", exact: true })
     .click();

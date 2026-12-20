@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { fixturePassword } from "./test-credentials";
 import sharp from "sharp";
 
 test("favicon original de Pixvo disponible en PNG e ICO", async ({ page }) => {
@@ -23,7 +24,7 @@ test("guía visible y límite de video en navegador y API sin guardar archivos r
   const endpoint = `/api/invitations/${event}/media`;
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
-  await page.getByLabel("Contraseña", { exact: true }).fill("FixturePass2027!");
+  await page.getByLabel("Contraseña", { exact: true }).fill(fixturePassword);
   await page
     .getByRole("button", { name: "Iniciar sesión", exact: true })
     .click();

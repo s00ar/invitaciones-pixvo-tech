@@ -142,10 +142,23 @@ export function Dashboard() {
                 <div className="event-actions">
                   <Link
                     className="button small primary"
-                    href={i.exclusive_design ? `/exclusivas/${i.slug}/preview` : `/app/invitaciones/${i.id}/editar`}
+                    href={
+                      i.exclusive_design
+                        ? `/exclusivas/${i.slug}/preview`
+                        : `/app/invitaciones/${i.id}/editar`
+                    }
                   >
-                    {i.exclusive_design ? "Ver diseño exclusivo" : "Editar"} <ArrowUpRight size={12} />
+                    {i.exclusive_design ? "Ver diseño exclusivo" : "Editar"}{" "}
+                    <ArrowUpRight size={12} />
                   </Link>
+                  {i.exclusive_design === "isa" && (
+                    <Link
+                      className="button small ghost"
+                      href={`/exclusivas/${i.slug}/preview?piece=save-the-date`}
+                    >
+                      Save the Date
+                    </Link>
+                  )}
                   <Link
                     className="button small ghost"
                     href={`/app/invitaciones/${i.id}/respuestas`}

@@ -1,4 +1,6 @@
 import { defineConfig } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+process.env.PIXVO_E2E_PASSWORD ??= "E2E-" + randomUUID();
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "*.spec.ts",

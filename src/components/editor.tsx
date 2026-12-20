@@ -194,15 +194,18 @@ export function Editor({
         rev.current = result.revision;
         setRevision(result.revision);
         saved.current = JSON.stringify(snapshot);
-        setStatus("Guardado");
         setError("");
         if (JSON.stringify(doc.current) === saved.current) {
+          setStatus("Guardado");
           try {
             localStorage.removeItem(key);
           } catch {
             /* The server save already succeeded. */
           }
-        } else setPulse((n) => n + 1);
+        } else {
+          setStatus("Cambios pendientes");
+          setPulse((n) => n + 1);
+        }
       } catch (e) {
         const err = e as Error & { status?: number };
         setStatus(navigator.onLine ? "Error al guardar" : "Sin conexión");
