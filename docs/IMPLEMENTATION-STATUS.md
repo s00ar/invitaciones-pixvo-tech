@@ -2,6 +2,12 @@
 
 ## Hitos
 
+### Accesos de clientes desde administración
+
+En `/admin`, Accesos permite buscar por correo o abrir Gestionar acceso desde una invitación. El servidor revalida el rol de administrador y distingue altas, activaciones pendientes y restablecimientos explícitos. Usa Supabase Auth Admin con la configuración privada existente. La clave aleatoria se muestra en el mensaje para copiar durante cinco minutos como máximo. El mensaje incluye las vistas privadas disponibles y el panel de respuestas. El cliente puede cambiarla en Mi perfil. La auditoría guarda la operación y los identificadores, sin clave ni correo.
+
+La vinculación transfiere únicamente borradores propios sin pedidos, publicaciones, archivos, invitados ni diseños exclusivos. Las cuentas ya vinculadas mantienen sus invitaciones. No se modifican pagos ni el estado de publicación. La prueba `tests/e2e/access.spec.ts` cubre el flujo local en Chromium, permisos, portapapeles, cambio de contraseña, vinculación y auditoría. La activación real depende de la sesión de administración y de Supabase.
+
 | Hito | Implementación | Evidencia disponible |
 |---|---|---|
 | Base, identidad y catálogo | Next.js/React/TypeScript; tokens Pixvo, logos propios, landing, planes sin precios inventados, filtros por URL y 27 previews | Catálogo visible y responsive probado en Chromium |

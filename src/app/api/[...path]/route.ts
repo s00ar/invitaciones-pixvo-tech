@@ -10,6 +10,7 @@ import {
   safeNext,
   authCallbackUrl,
   hashToken,
+  localPasswordHash,
 } from "@/server/auth";
 import { transaction, localMode, configured } from "@/server/db";
 import { errorResponse, fail } from "@/server/errors";
@@ -24,6 +25,7 @@ import * as service from "@/server/services";
 import * as media from "@/server/media";
 import * as billing from "@/server/payments";
 import { confirmManualPayment } from "@/server/manual-payments";
+import { manageAccess } from "@/server/client-access";
 import { editGuest, deleteGuest } from "@/server/guest-management";
 import { csv, calendarICS } from "@/domain/format";
 import { randomUUID } from "node:crypto";
@@ -127,15 +129,14 @@ async function route(request: Request, ctx: Context) {
         });
       }
       if (p[1] === "password") {
-        await requireUser();
+        const account = await requireUser();
         const a = z
           .object({ password: z.string().min(10).max(128) })
           .parse(input);
-        if (localMode())
-          fail(
-            503,
-            "La recuperación de contraseña no está disponible en modo local",
-          );
+        if (localMode()) {
+          await transaction(db => db.query("update local_dev.users set password_hash=$1 where id=$2", [localPasswordHash(a.password),account.id]));
+          return send({message:"Contraseña actualizada"});
+        }
         const { error } = await (
           await supabase()
         ).auth.updateUser({ password: a.password });
@@ -419,6 +420,10 @@ async function route(request: Request, ctx: Context) {
     }
     if (p[0] === "admin") {
       if (user.role !== "admin") fail(403, "Acceso reservado a administración");
+      if (p[1] === "access") {
+        if (method !== "POST" || p.length !== 2) fail(405, "Método no permitido");
+        return send(await manageAccess(user, await jsonBody(request)));
+      }
       if (method === "GET")
         return send(
           await transaction(async (db) => ({

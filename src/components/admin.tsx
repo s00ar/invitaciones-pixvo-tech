@@ -6,6 +6,7 @@ import type { Plan } from "@/server/services";
 import { categories } from "@/domain/document";
 import { statusLabels } from "./dashboard";
 import { ManualPaymentForm } from "./manual-payment-form";
+import { ClientAccess } from "./client-access";
 type Data = {
   plans: Plan[];
   templates: {
@@ -135,10 +136,11 @@ function PlanEditor({
     </form>
   );
 }
-export function Admin() {
+export function Admin({ initialEvent }: { initialEvent?: string }) {
+  const [eventId, setEventId] = useState(initialEvent);
   const [paymentForm, setPaymentForm] = useState<"new" | Data["orders"][number] | null>(null);
   const [data, setData] = useState<Data | null>(null),
-    [tab, setTab] = useState("events"),
+    [tab, setTab] = useState(initialEvent ? "access" : "events"),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const load = () =>
@@ -173,6 +175,7 @@ export function Admin() {
       <div className="tabs">
         {[
           ["events", "Invitaciones"],
+          ["access", "Accesos"],
           ["templates", "Templates"],
           ["plans", "Planes"],
           ["orders", "Pagos"],
@@ -182,7 +185,12 @@ export function Admin() {
           <button
             className={tab === id ? "active" : ""}
             key={id}
-            onClick={() => setTab(id)}
+            onClick={() => {
+              if (id === tab) return;
+              if (tab === "access") void load();
+              setEventId(undefined);
+              setTab(id);
+            }}
           >
             {l}
           </button>
@@ -194,6 +202,7 @@ export function Admin() {
         <p>Cargando administración…</p>
       ) : (
         <div style={{ marginTop: 30 }}>
+          {tab === "access" && <ClientAccess eventId={eventId} />}
           {tab === "plans" && (
             <>
               <Notice>
@@ -281,6 +290,13 @@ export function Admin() {
                         >
                           Ver vista previa
                         </a>{" "}
+                        <button className="button small ghost" onClick={() => {
+                          setEventId(i.id);
+                          setTab("access");
+                          window.scrollTo(0,0);
+                        }}>
+                          Gestionar acceso
+                        </button>{" "}
                         {i.exclusive_design === "isa" && (
                           <a
                             className="button small ghost"

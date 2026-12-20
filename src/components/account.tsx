@@ -124,6 +124,7 @@ export function Profile({
             <input readOnly value={email} />
           </label>
           <button className="button primary">Guardar perfil</button>
+          <Link className="button ghost" href="/actualizar-clave">Cambiar contraseña</Link>
         </form>
         {message && <Notice error={error}>{message}</Notice>}
       </section>

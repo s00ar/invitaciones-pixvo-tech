@@ -23,6 +23,20 @@ const owner = {
   displayName: "Organizador de prueba",
 };
 await transaction(async (db) => {
+  const pending = randomUUID();
+  const event = randomUUID();
+  await db.query(
+    "insert into auth.users(id,email) values($1,'pending@example.test')",
+    [pending],
+  );
+  await db.query(
+    "insert into invitations(id,owner_id,slug,draft_json) values($1,$2,'isa-xv',$3)",
+    [event, pending, JSON.stringify(makeDocument("pixvo-glam-pink"))],
+  );
+  await db.query(
+    "insert into exclusive_events(event_id,design,notification_email,notification_whatsapp) values($1,'isa','pending@example.test','')",
+    [event],
+  );
   for (const [id, email, role] of [
     [owner.id, owner.email, "owner"],
     ["22222222-2222-4222-8222-222222222222", "other@example.test", "owner"],
@@ -69,7 +83,10 @@ await transaction(async (db) => {
       [id, owner.id, slug, JSON.stringify(doc)],
     );
     if (slug === "e2e-exclusive")
-      await db.query("insert into exclusive_events(event_id,design,notification_email,notification_whatsapp) values($1,'azul',$2,'+5491100000000')", [id, owner.email]);
+      await db.query(
+        "insert into exclusive_events(event_id,design,notification_email,notification_whatsapp) values($1,'azul',$2,'+5491100000000')",
+        [id, owner.email],
+      );
     const order = randomUUID();
     await db.query(
       "insert into orders(id,owner_id,invitation_id,plan_snapshot,amount_minor,currency) values($1,$2,$3,$4,123450,$5)",

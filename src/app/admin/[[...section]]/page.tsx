@@ -7,7 +7,9 @@ export const metadata = {
   title: "Administración",
   robots: { index: false, follow: false },
 };
-export default async function AdminPage() {
+export default async function AdminPage({searchParams}: {
+  searchParams: Promise<{evento?: string}>
+}) {
   const user = await currentUser();
   if (!user) return <LoginRedirect />;
   if (user.role !== "admin")
@@ -19,5 +21,6 @@ export default async function AdminPage() {
         </main>
       </>
     );
-  return <Admin />;
+  const { evento } = await searchParams;
+  return <Admin initialEvent={typeof evento === "string" ? evento : undefined} />;
 }

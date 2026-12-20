@@ -20,6 +20,10 @@ export type User = {
 export const hashToken = (s: string) =>
   createHash("sha256").update(s).digest("hex");
 export const token = () => randomBytes(32).toString("base64url");
+export function localPasswordHash(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  return salt + ":" + scryptSync(password, salt, 64).toString("hex");
+}
 export async function supabase() {
   const jar = await cookies();
   if (
@@ -126,19 +130,17 @@ export async function authenticate(
     ).rows[0];
     if (register) {
       if (row) fail(400, "No se pudo crear la cuenta con esos datos");
-      const id = randomUUID(),
-        salt = randomBytes(16).toString("hex"),
-        digest = scryptSync(password, salt, 64).toString("hex");
+      const id = randomUUID(), hash = localPasswordHash(password);
       await db.query("insert into auth.users(id,email) values($1,$2)", [
         id,
         email,
       ]);
       await db.query(
         "insert into local_dev.users(id,email,password_hash) values($1,$2,$3)",
-        [id, email, `${salt}:${digest}`],
+        [id, email, hash],
       );
       await db.query("insert into profiles(id) values($1)", [id]);
-      row = { id, password_hash: `${salt}:${digest}` };
+      row = { id, password_hash: hash };
     } else {
       const [salt, stored] = (
         row?.password_hash ?? "0000000000000000:" + "0".repeat(128)
