@@ -570,6 +570,9 @@
 .isa-save-cover {
   min-height: 620px;
 }
+.isa-save-date-page .isa-opening-play {
+  display: none;
+}
 .isa-save-cover .isa-cover-copy {
   margin-top: 42vh;
 }

@@ -177,7 +177,10 @@ export function IsaInvitation({
     }
   }
   return (
-    <main className="isa-page" ref={page}>
+    <main
+      className={`isa-page${saveDate ? " isa-save-date-page" : ""}`}
+      ref={page}
+    >
       {preview && (
         <div className="isa-preview">
           VISTA PREVIA · Las confirmaciones se habilitan al publicar.
