@@ -322,7 +322,9 @@ export function IsaInvitation({
             <span>
               {day}.{month}.{year}
             </span>
-            <Link href="/">HECHO CON PIXVO</Link>
+            <a href="https://invitaciones.pixvo.tech" target="_blank" rel="noreferrer">
+              invitaciones.pixvo.tech
+            </a>
           </footer>
         </>
       ) : (

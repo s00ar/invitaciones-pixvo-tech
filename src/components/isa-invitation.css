@@ -560,18 +560,24 @@
   margin-top: 42vh;
 }
 .isa-save-footer {
-  padding: 45px 20px;
+  min-height: 16svh;
+  padding: 24px 20px 16px;
   display: flex;
-  gap: 15px;
+  gap: 7px;
   flex-direction: column;
   text-align: center;
-  font-size: 12px;
+  justify-content: flex-end;
+  font-size: 9px;
   letter-spacing: 0.18em;
   background: #e8eaed;
   color: #15171b;
 }
 .isa-save-footer a {
   color: inherit;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @keyframes isa-float {
   50% {
@@ -922,8 +928,8 @@
   color: #333942;
 }
 .isa-save-footer {
-  min-height: 28svh;
-  justify-content: center;
+  min-height: 16svh;
+  justify-content: flex-end;
 }
 .isa-save-date h2 span {
   display: block;
