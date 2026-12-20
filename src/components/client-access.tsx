@@ -16,6 +16,8 @@ export function ClientAccess({ eventId }: { eventId?: string }) {
   const [copied, setCopied] = useState(false);
   const [password, setPassword] = useState("");
   const [draft, setDraft] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [transfer, setTransfer] = useState(false);
   useEffect(() => {
     if (!eventId) return;
     let ignore = false;
@@ -63,6 +65,8 @@ export function ClientAccess({ eventId }: { eventId?: string }) {
     [key: string]: unknown;
   }) {
     setError("");
+    setConfirmed(false);
+    setTransfer(false);
     setCopied(false);
     setBusy(true);
     try {
@@ -164,7 +168,10 @@ export function ClientAccess({ eventId }: { eventId?: string }) {
                 <select
                   disabled={busy}
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    setTransfer(false);
+                  }}
                 >
                   <option value="">Elegí un borrador</option>
                   {result.drafts.map((i) => (
@@ -174,20 +181,21 @@ export function ClientAccess({ eventId }: { eventId?: string }) {
                   ))}
                 </select>
               </label>
+              {draft && (
+                <label className="check-field">
+                  <input
+                    type="checkbox"
+                    checked={transfer}
+                    disabled={busy}
+                    onChange={(e) => setTransfer(e.target.checked)}
+                  />
+                  Confirmo la transferencia a {result.email}
+                </label>
+              )}
               <button
                 className="button ghost"
-                disabled={!draft || busy}
+                disabled={!draft || !transfer || busy}
                 onClick={() => {
-                  if (
-                    !window.confirm(
-                      "¿Transferir " +
-                        result.drafts.find((i) => i.id === draft)?.slug +
-                        " a " +
-                        result.email +
-                        "?",
-                    )
-                  )
-                    return;
                   void submit({
                     action: "link",
                     email: result.email,
@@ -209,23 +217,22 @@ export function ClientAccess({ eventId }: { eventId?: string }) {
                   : "Verificá que el correo pertenezca al cliente. Podrá entrar sin abrir un correo de confirmación."}{" "}
                 Se generará una contraseña exclusiva.
               </p>
+              <label className="check-field">
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  disabled={busy}
+                  onChange={(e) => setConfirmed(e.target.checked)}
+                />
+                {account?.active
+                  ? "Confirmo que quiero reemplazar la contraseña de "
+                  : "Confirmo que verifiqué el correo y quiero activar el acceso de "}
+                {result.email}
+              </label>
               <button
-                disabled={busy}
+                disabled={busy || !confirmed}
                 className="button primary"
                 onClick={() => {
-                  if (
-                    !window.confirm(
-                      "¿" +
-                        label +
-                        " para " +
-                        result.email +
-                        "? " +
-                        (account?.active
-                          ? "Se reemplazará la clave actual."
-                          : "Se confirmará el correo sin enviar un email."),
-                    )
-                  )
-                    return;
                   void submit({
                     action,
                     email: result.email,

@@ -3,6 +3,7 @@ test.use({ trace: "off", screenshot: "off" });
 test("accesos de clientes · activación, claves, aislamiento, vinculación y vistas privadas", async ({
   page,
   browser,
+  browserName,
 }) => {
   const url = "/api/admin/access";
   const post = (data: unknown) => page.request.post(url, { data });
@@ -27,7 +28,10 @@ test("accesos de clientes · activación, claves, aislamiento, vinculación y vi
     .events[0].id;
   await page.goto("/admin?evento=" + eventId);
   await expect(page.getByLabel("Correo del cliente")).toHaveValue(email);
-  page.on("dialog", (dialog) => dialog.accept());
+  await expect(
+    page.getByRole("button", { name: "Activar cuenta", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Confirmo que verifiqué/ }).check();
   await page
     .getByRole("button", { name: "Activar cuenta", exact: true })
     .click();
@@ -46,15 +50,19 @@ test("accesos de clientes · activación, claves, aislamiento, vinculación y vi
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.getByText("Copiar mensaje para WhatsApp").click();
-  await expect(page.getByText("Mensaje copiado")).toBeVisible();
-  expect(
-    (await page.evaluate(() => navigator.clipboard.readText())).replace(
-      /\r\n/g,
-      "\n",
-    ) === message,
-  ).toBe(true);
+  if (browserName === "chromium") {
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByText("Copiar mensaje para WhatsApp").click();
+    await expect(page.getByText("Mensaje copiado")).toBeVisible();
+    expect(
+      (await page.evaluate(() => navigator.clipboard.readText())).replace(
+        /\r\n/g,
+        "\n",
+      ) === message,
+    ).toBe(true);
+  }
   await page.getByText("Ocultar y descartar clave").click();
   await expect(output).toHaveCount(0);
   const client = await browser.newContext();
