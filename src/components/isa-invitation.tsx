@@ -64,6 +64,14 @@ export function IsaInvitation({
   const audio = useRef<HTMLAudioElement>(null);
   const page = useRef<HTMLElement>(null);
   useEffect(() => {
+    if (!audioUrl || !audio.current) return;
+    // Request autoplay by default. Browsers may defer audible autoplay until
+    // the visitor interacts; the same control then starts it manually.
+    void audio.current.play().catch(() => {
+      setPlaying(false);
+    });
+  }, [audioUrl]);
+  useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setAmbientVideo(!preference.matches);
     update();
@@ -179,7 +187,8 @@ export function IsaInvitation({
         <audio
           ref={audio}
           src={audioUrl}
-          preload="none"
+          autoPlay
+          preload="auto"
           loop
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
