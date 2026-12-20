@@ -101,13 +101,18 @@ function Hero({
     !d.theme.backgroundMediaId &&
     !d.theme.videoId;
   const player = useRef<HTMLVideoElement>(null),
+    wantsVideoPlaying = useRef(Boolean(d.theme.videoAutoplay)),
     [videoPlaying, setVideoPlaying] = useState(false),
     [videoLoading, setVideoLoading] = useState(false),
     [videoMuted, setVideoMuted] = useState(Boolean(d.theme.videoAutoplay)),
     [videoError, setVideoError] = useState("");
   useEffect(() => {
+    wantsVideoPlaying.current = Boolean(d.theme.videoAutoplay);
+  }, [d.theme.videoAutoplay, d.theme.videoId]);
+  useEffect(() => {
     if (!videoLoading) return;
     const timer = setTimeout(() => {
+      wantsVideoPlaying.current = false;
       player.current?.pause();
       setVideoLoading(false);
       setVideoPlaying(false);
@@ -155,8 +160,12 @@ function Hero({
           onClick={async () => {
             try {
               if (!player.current) return;
-              if (videoPlaying) player.current.pause();
+              if (videoPlaying) {
+                wantsVideoPlaying.current = false;
+                player.current.pause();
+              }
               else {
+                wantsVideoPlaying.current = true;
                 if (videoError || player.current.error) player.current.load();
                 setVideoError("");
                 setVideoLoading(true);
@@ -166,6 +175,7 @@ function Hero({
               // A pause, source change or timeout can cancel a pending play.
               if (error instanceof DOMException && error.name === "AbortError")
                 return;
+              wantsVideoPlaying.current = false;
               setVideoLoading(false);
               setVideoPlaying(false);
               setVideoError(
@@ -252,6 +262,10 @@ function Hero({
               if (!event.currentTarget.paused) setVideoLoading(true);
             }}
             onPlaying={() => {
+              if (!wantsVideoPlaying.current) {
+                player.current?.pause();
+                return;
+              }
               setVideoLoading(false);
               setVideoPlaying(true);
               setVideoError("");
@@ -261,12 +275,13 @@ function Hero({
               setVideoPlaying(false);
             }}
             onEnded={async (event) => {
-              if (d.theme.videoLoop) {
+              if (d.theme.videoLoop && wantsVideoPlaying.current) {
                 try {
                   const video = event.currentTarget;
                   video.currentTime = 0;
                   setVideoLoading(true);
                   await video.play();
+                  if (!wantsVideoPlaying.current) video.pause();
                   return;
                 } catch {
                   setVideoError(
@@ -276,8 +291,10 @@ function Hero({
               }
               setVideoLoading(false);
               setVideoPlaying(false);
+              wantsVideoPlaying.current = false;
             }}
             onError={(event) => {
+              wantsVideoPlaying.current = false;
               setVideoLoading(false);
               setVideoPlaying(false);
               setVideoError(
