@@ -273,10 +273,10 @@ export function IsaInvitation({
           </div>
         )}
         <div className="isa-cover-shade" />
-        {!saveDate && ambientVideo && clubVideoUrl && (
+        {ambientVideo && clubVideoUrl && (
           <video className="isa-cover-ambient" src={clubVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
         )}
-        {!saveDate && ambientVideo && mirrorVideoUrl && (
+        {ambientVideo && mirrorVideoUrl && (
           <video className="isa-mirror-video" src={mirrorVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
         )}
         <div className="isa-light-sweep" aria-hidden="true" />
@@ -309,7 +309,7 @@ export function IsaInvitation({
       {saveDate ? (
         <>
           <section className="isa-save-date isa-panel" data-isa-reveal>
-            {!saveDate && ambientVideo && clubVideoUrl && (
+            {ambientVideo && clubVideoUrl && (
               <video className="isa-club-video" src={clubVideoUrl} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
             )}
             <div className="isa-mirror-orb" aria-hidden="true" />

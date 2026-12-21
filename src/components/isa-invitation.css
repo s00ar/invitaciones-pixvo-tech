@@ -573,6 +573,15 @@
 .isa-save-date-page .isa-opening-play {
   display: none;
 }
+.isa-save-date-page video {
+  pointer-events: none;
+}
+.isa-save-date-page video::-webkit-media-controls,
+.isa-save-date-page video::-webkit-media-controls-panel,
+.isa-save-date-page video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
 .isa-save-cover .isa-cover-copy {
   margin-top: 42vh;
 }
