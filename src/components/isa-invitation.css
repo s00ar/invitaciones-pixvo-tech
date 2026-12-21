@@ -136,7 +136,15 @@
   transition: transform 250ms ease, background 250ms ease;
 }
 .isa-opening-play:hover { transform: scale(1.08); background: #363b44d9; }
-.isa-opening-play span { margin-left: 4px; }
+.isa-opening-play span {
+  display: block;
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  border-left: 16px solid white;
+}
 .isa-opening .isa-opening-name {
   margin: 0;
   font: 500 clamp(88px, 17vw, 220px)/1 "Space Grotesk", Arial, sans-serif;

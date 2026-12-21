@@ -244,7 +244,7 @@ export function IsaInvitation({
           <div className="isa-opening-content">
             <span className="isa-overline">MIS XV</span>
             <a className="isa-opening-play" href="#isa-portada" aria-label="Abrir invitación de Isa">
-              <span aria-hidden="true">▶</span>
+              <span aria-hidden="true" />
             </a>
             <p className="isa-opening-name">{name}</p>
             <p>UNA NOCHE PARA RECORDAR</p>
